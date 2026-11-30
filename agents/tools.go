@@ -60,7 +60,10 @@ func tree(a *agent, args map[string]any) (string, error) {
 }
 
 func shell(a *agent, args map[string]any) (string, error) {
-	command := args["command"].(string)
+	command, ok := args["command"].(string)
+	if !ok {
+		return "", fmt.Errorf("failed to call a tool: shell")
+	}
 	rawCmdArgs, ok := args["args"].([]any)
 	if !ok {
 		return "", fmt.Errorf("failed to call a tool: shell")

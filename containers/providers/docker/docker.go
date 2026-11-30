@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"os"
 	"strings"
 
 	"github.com/moby/moby/api/types/container"
@@ -43,6 +44,7 @@ func NewContainer() (containers.Container, error) {
 			Name:  containerName,
 			Config: &container.Config{
 				Cmd: []string{"sleep", "infinity"},
+				Env: []string{"GH_TOKEN=" + os.Getenv("GH_TOKEN")},
 			},
 		},
 	)
@@ -60,6 +62,12 @@ func NewContainer() (containers.Container, error) {
 		id:  containerID,
 		ctx: ctx,
 	}
+
+	// setup git
+	if _, err := c.Exec("gh", "auth", "setup-git"); err != nil {
+		return nil, fmt.Errorf("docker: failed to setup git in the container: %s", err)
+	}
+
 	log.Println("docker: container created and started")
 	return &c, nil
 }
