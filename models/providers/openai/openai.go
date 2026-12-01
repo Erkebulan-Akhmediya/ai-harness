@@ -170,7 +170,3 @@ type response struct {
 		FinishReason string `json:"finish_reason"` // values: stop/length/tool_calls/content_filter/function_call
 	} `json:"choices"`
 }
-
-func (a *model) Close() error {
-	return nil
-}

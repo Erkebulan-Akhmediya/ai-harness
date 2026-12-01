@@ -5,20 +5,17 @@ import (
 	"code/agents"
 	"code/containers/providers/docker"
 	"code/models/providers/openai"
+	_ "embed"
 	"fmt"
 	"log"
 	"os"
 )
 
-var sysPrompt = `
-your name is YerkeCode. you are a helpful coding agent.
-you work on a project in a Debian docker container.
-the current working directory is /app, it is also the directory where the project is located.
-the directory is also a git repository.
-the container has git and gh (github cli) installed. you can use GH_TOKEN (github token) environment variable to push changes.
-`
+//go:embed system_prompt.txt
+var sysPrompt string
 
 func main() {
+	checkEnv()
 	container, err := docker.NewContainer()
 	if err != nil {
 		log.Fatalln("failed to create container:", err)
@@ -54,5 +51,14 @@ func main() {
 			continue
 		}
 		fmt.Println("agent>", res)
+	}
+}
+
+func checkEnv() {
+	envVars := []string{"API_KEY", "MODEL", "GH_TOKEN"}
+	for _, v := range envVars {
+		if os.Getenv(v) == "" {
+			log.Fatalln(v, "is not set")
+		}
 	}
 }
