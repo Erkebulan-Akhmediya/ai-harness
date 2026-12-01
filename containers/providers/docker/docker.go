@@ -119,7 +119,7 @@ func (c *dockerContainer) cd(dir string) error {
 }
 
 func (c *dockerContainer) Close() error {
-	cli.ContainerStop(c.ctx, c.id, client.ContainerStopOptions{})
+	log.Println("docker: stopping a container")
 	_, err := cli.ContainerRemove(
 		c.ctx,
 		c.id,
@@ -127,5 +127,10 @@ func (c *dockerContainer) Close() error {
 			Force: true,
 		},
 	)
+	if err != nil {
+		log.Println("docker: failed to stop a container")
+	} else {
+		log.Println("docker: container has stopped")
+	}
 	return err
 }
